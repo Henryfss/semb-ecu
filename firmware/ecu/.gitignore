@@ -1,0 +1,8 @@
+# Artefatos de build
+build/
+deps/
+*.elf
+*.bin
+*.map
+*.o
+*.d
