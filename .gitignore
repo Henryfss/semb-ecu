@@ -1,0 +1,18 @@
+# Build
+firmware/**/build/
+*.o
+*.elf
+*.bin
+*.hex
+*.map
+# Altium
+**/History/
+**/Project Logs*/
+**/__Previews/
+*.PrjPcbStructure
+*.SchDocPreview
+*.PcbDocPreview
+# Logs do SD
+tools/logs/*.bin
+# Dependências baixadas (ver firmware/sniffer/README.md)
+firmware/lib/
