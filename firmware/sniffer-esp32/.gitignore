@@ -1,0 +1,7 @@
+# Saída de compilação do PlatformIO
+.pio/
+.vscode/
+# Binário do teste no PC
+teste_pc/decodifica
+# Logs capturados (copie os que valerem a pena para tools/logs/)
+*.log
