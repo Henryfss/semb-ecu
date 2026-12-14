@@ -1,9 +1,7 @@
 # ECU FSAE – Sistemas Embarcados
-Contribuintes do Projeto:
+
+Contribuinte do Projeto:
 Henry Felipe - 12521ECP021
-Leonardo Willy - 12411EBI019
-Alexandre Tolentino - 12411EEL016
-Orientador: Daniel Pereira
 
 Engine Control Unit (ECU) para o carro elétrico FSAE - Tadarida Eletric Racing 2027: Lê o pedal e entradas digitais, executa a sequência de **Ready to Drive**, comanda o inversor **Sevcon Gen4 Size 6** via CANopen, coleta dados do **BMS EMUS G1** e do Inversor, gravando a telemetria em cartão SD.
 
