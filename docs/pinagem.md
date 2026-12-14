@@ -103,7 +103,7 @@ CANH com CANH, CANL com CANL e GND do ESP32 no GND isolado. O ESP32 não é isol
 ## Testado na bancada em 14/12/2026
 
 - A ECU ouve o próprio sinal a 500 kbit/s, passando pelo ADuM1201 e pelo TJA1050.
-- O ESP32 leu quadros 0x601 válidos da ECU, a 25 kbit/s. O módulo MCP2551 (HW-913) usado nele demora cerca de 20 µs para voltar ao repouso e não serviu para 500 kbit/s, nem conseguiu responder à ECU.
+- O ESP32 leu os três quadros da ECU (0x500, 0x601 e 0x710), cerca de 71 por segundo, a 25 kbit/s e com a ECU em autoteste, sem ACK (ver firmware/demo-bancada). O módulo MCP2551 (HW-913) usado nele demora cerca de 20 µs para voltar ao repouso e não serviu para 500 kbit/s, nem conseguiu responder à ECU.
 - **Ainda não testado:** a ECU receber quadros de outro aparelho, e a ligação com o Sevcon.
 
 ## Antes de ligar

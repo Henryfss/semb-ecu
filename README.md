@@ -34,6 +34,7 @@ docs/                 Arquitetura, Mapa CAN, Lógica Ready to Drive, Guias
 hardware/producao/    Projeto Altium - Placa SMD
 firmware/ecu/         Firmware bare-metal da ECU (STM32F103 ou STM32G431)
 firmware/sniffer/     Sniffer CAN para levantar o mapa do Sevcon/EMUS usando ESP32
+firmware/demo-bancada/ ESP32 mostrando os quadros da ECU no monitor serial
 firmware/display/     Firmware do display (16x2 agora; Waveshare 7" para Projeto Final)
 tools/                Scripts: sniffer CAN, conversão dos logs do SD
 ```
