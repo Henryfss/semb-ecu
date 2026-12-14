@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Painel Tadarida 800x480</title>
+<!-- Abra com ?estado=rodando | pronto | alerta
+     Tela: Waveshare ESP32-S3-Touch-LCD-7, 800 x 480.
+     Os valores em ESTADOS sao EXEMPLOS. Origem de cada sinal: README.md -->
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&display=block" rel="stylesheet">
+<style>
+:root {
+  --fundo: #050f33;
+  --asa1: #0a1d58;
+  --asa2: #0c2569;
+  --asa3: #0f2f82;
+  --trilho: #1c3f96;
+  --ciano: #6fd6ff;
+  --texto: #ffffff;
+  --rotulo: #b4c8f5;
+  --ok: #4fe3a1;
+  --aviso: #ffb52e;
+  --falha: #ff4b3e;
+}
+* { margin: 0; box-sizing: border-box; }
+html, body { width: 800px; height: 480px; overflow: hidden; background: var(--fundo); }
+svg { display: block; }
+text { font-family: Barlow, Bahnschrift, sans-serif; font-weight: 600; fill: var(--texto); }
+.r { fill: var(--rotulo); font-weight: 500; }
+</style>
+</head>
+<body>
+<svg id="tela" width="800" height="480" viewBox="0 0 800 480" xmlns="http://www.w3.org/2000/svg"></svg>
+<script>
+const ESTADOS = {
+  rodando: { rtd: 1, vel: 80, kw: 24.5, soc: 78, v: 103.6, tcel: 41, vmin: 3.66,
+             rpm: 4180, tmot: 78, tinv: 52, nm: 56, freio: 0, acel: 62 },
+  pronto:  { rtd: 0, vel: 0, kw: 0, soc: 92, v: 113.1, tcel: 27, vmin: 4.02,
+             rpm: 0, tmot: 31, tinv: 29, nm: 0, freio: 0, acel: 0 },
+  alerta:  { rtd: 1, vel: 68, kw: 17.5, soc: 41, v: 98.8, tcel: 57, vmin: 3.49,
+             rpm: 3550, tmot: 96, tinv: 61, nm: 47, freio: 0, acel: 48 },
+};
+const nome = new URLSearchParams(location.search).get('estado') || 'rodando';
+const e = ESTADOS[nome];
+
+const KW_MAX = 48, KW_NOM = 22, RPM_MAX = 7500;      // datasheet CIRCE MS2223
+const CX = 400, CY = 214, R = 140;
+const n = (x, c = 0) => x.toFixed(c).replace('.', ',');
+const T = (x, y, s, tam, o = '') => `<text x="${x}" y="${y}" font-size="${tam}" ${o}>${s}</text>`;
+const FIM = 'text-anchor="end"', MEIO = 'text-anchor="middle"';
+const pt = (g, r) => { const a = g * Math.PI / 180; return [CX + r * Math.cos(a), CY + r * Math.sin(a)]; };
+const arco = (g0, g1, cor, larg, r = R) => {
+  const [x0, y0] = pt(g0, r), [x1, y1] = pt(g1, r);
+  return `<path d="M${x0} ${y0}A${r} ${r} 0 ${g1 - g0 > 180 ? 1 : 0} 1 ${x1} ${y1}" fill="none" stroke="${cor}" stroke-width="${larg}"/>`;
+};
+
+// Fundo: morcego (Tadarida) em facetas chapadas, sem degrade, para nao dar faixas em RGB565
+function morcego() {
+  const f = [
+    ['400,84 428,30 452,80 480,104 400,200', 3],
+    ['480,104 640,52 560,300', 2],
+    ['480,104 560,300 500,392 400,200', 1],
+    ['640,52 560,300 660,372', 1],
+    ['640,52 660,372 712,296', 3],
+    ['640,52 712,296 800,356 800,220', 2],
+    ['640,52 800,220 800,96', 1],
+    ['400,200 500,392 400,440', 2],
+  ];
+  const meia = f.map(([p, c]) => `<polygon points="${p}" fill="var(--asa${c})"/>`).join('');
+  return `<g shape-rendering="geometricPrecision">${meia}<g transform="translate(800 0) scale(-1 1)">${meia}</g></g>`;
+}
+
+function topo() {
+  const cor = e.rtd ? 'var(--ok)' : 'var(--aviso)';
+  let s = `<rect x="20" y="14" width="${e.rtd ? 118 : 158}" height="34" rx="6" fill="${cor}"/>`
+        + T(e.rtd ? 79 : 99, 38, e.rtd ? 'RTD ativo' : 'RTD desligado', 21, MEIO + ' style="fill:#04122e;font-weight:700"');
+  [['BMS', 506], ['IMD', 576], ['APPS', 642], ['CAN', 721]].forEach(([t, x]) => {
+    s += `<circle cx="${x + 7}" cy="31" r="6" fill="var(--ok)"/>` + T(x + 18, 38, t, 19);
+  });
+  return s;
+}
+
+function linha(x, y, rot, val, un, cor) {
+  const larg = 196;
+  const fundo = cor ? `<rect x="${x - 8}" y="${y - 27}" width="${larg + 16}" height="37" rx="6" fill="${cor}"/>` : '';
+  const st = cor ? ' style="fill:#04122e;font-weight:700"' : '';
+  return fundo + T(x, y, rot, 20, cor ? st : 'class="r"')
+    + `<text x="${x + larg}" y="${y}" font-size="28" ${FIM}${st}>${val}<tspan font-size="19" dx="5">${un}</tspan></text>`;
+}
+
+function barra(x, y, w, h, frac, cor, invertida) {
+  const p = Math.round(w * Math.min(1, frac));
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="var(--trilho)"/>`
+    + (p ? `<rect x="${invertida ? x + w - p : x}" y="${y}" width="${p}" height="${h}" rx="4" fill="${cor}"/>` : '');
+}
+
+function bateria() {
+  const x = 24, quente = e.tcel >= 55;
+  return `<g fill="none" stroke="var(--ciano)" stroke-width="3" stroke-linejoin="round">
+      <rect x="${x + 1.5}" y="77" width="36" height="20" rx="4"/><path d="M${x + 42} 83v8"/></g>
+      <path d="M${x + 22} 79l-9 10h6l-3 7 10-10h-6z" fill="var(--ciano)"/>`
+    + T(x + 52, 95, 'Bateria', 22, 'class="r"')
+    + `<text x="${x - 3}" y="159" font-size="66">${e.soc}<tspan font-size="30" dx="5">%</tspan></text>`
+    + barra(x, 174, 196, 12, e.soc / 100, e.soc <= 20 ? 'var(--falha)' : 'var(--ciano)')
+    + linha(x, 228, 'Tensão', n(e.v, 1), 'V')
+    + linha(x, 270, 'Temp. máx.', e.tcel, '°C', quente && 'var(--aviso)')
+    + linha(x, 312, 'Célula mín.', n(e.vmin, 2), 'V');
+}
+
+function motor() {
+  const x = 580;
+  return `<g fill="none" stroke="var(--ciano)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+      <rect x="${x + 5}" y="76" width="28" height="22" rx="4"/><path d="M${x + 33} 87h8M${x + 13} 82v10M${x + 19} 82v10M${x + 25} 82v10M${x + 1} 80v14"/></g>`
+    + T(x + 52, 95, 'Motor', 22, 'class="r"')
+    + `<text x="${x - 3}" y="159" font-size="66">${e.rpm}<tspan font-size="26" dx="7">rpm</tspan></text>`
+    + barra(x, 174, 196, 12, e.rpm / RPM_MAX, 'var(--ciano)')
+    + linha(x, 228, 'Motor', e.tmot, '°C', e.tmot >= 110 && 'var(--aviso)')
+    + linha(x, 270, 'Inversor', e.tinv, '°C')
+    + linha(x, 312, 'Torque', e.nm, 'N·m');
+}
+
+function anelRodando() {
+  const g = kw => 135 + 270 * Math.min(1, kw / KW_MAX);
+  const [a, b] = [pt(g(KW_NOM), R - 13), pt(g(KW_NOM), R + 13)];
+  return `<circle cx="${CX}" cy="${CY}" r="${R}" fill="var(--fundo)"/>`
+    + arco(135, 405, 'var(--trilho)', 18) + arco(135, g(e.kw), 'var(--ciano)', 18)
+    + `<path d="M${a}L${b}" stroke="#fff" stroke-width="4"/>`
+    + T(CX, 244, e.vel, 138, MEIO + ' style="font-weight:700;letter-spacing:-3px"')
+    + T(CX, 279, 'km/h', 26, MEIO + ' class="r"')
+    + `<text x="${CX}" y="336" font-size="36" ${MEIO}>${n(e.kw, 1)}<tspan font-size="22" dx="5">kW</tspan></text>`;
+}
+
+// Tres condicoes simultaneas para o RTD (EV.10.6.2): cada terco do anel acende com uma delas
+function anelPronto() {
+  const seg = (i, ok) => arco(153 + i * 120, 267 + i * 120, ok ? 'var(--ok)' : 'var(--trilho)', 18);
+  return `<circle cx="${CX}" cy="${CY}" r="${R}" fill="var(--fundo)"/>`
+    + seg(0, true) + seg(1, false) + seg(2, false)
+    + T(CX, 190, 'Pise no', 44, MEIO) + T(CX, 236, 'freio', 44, MEIO)
+    + T(CX, 278, 'e aperte START', 23, MEIO + ' class="r"');
+}
+
+function pedais() {
+  return T(24, 412, 'Freio', 21, 'class="r"') + T(384, 412, e.freio + ' %', 26, FIM)
+    + barra(24, 424, 360, 26, e.freio / 100, 'var(--falha)', true)
+    + T(416, 412, e.acel + ' %', 26) + T(776, 412, 'Acelerador', 21, FIM + ' class="r"')
+    + barra(416, 424, 360, 26, e.acel / 100, 'var(--ok)');
+}
+
+function condicoes() {
+  const item = (x, t, ok) => `<rect x="${x}" y="398" width="240" height="56" rx="8" fill="${ok ? 'var(--ok)' : 'var(--fundo)'}" stroke="${ok ? 'var(--ok)' : 'var(--trilho)'}" stroke-width="3"/>`
+    + (ok ? `<path d="M${x + 20} 426l8 9 15-18" fill="none" stroke="#04122e" stroke-width="5"/>`
+          : `<circle cx="${x + 31}" cy="426" r="10" fill="none" stroke="var(--rotulo)" stroke-width="3"/>`)
+    + T(x + 58, 434, t, 24, ok ? 'style="fill:#04122e;font-weight:700"' : '');
+  return item(24, 'Tração ativa', true) + item(280, 'Freio acionado', false) + item(536, 'Botão START', false);
+}
+
+function alerta() {
+  const s = 'style="fill:#04122e;font-weight:700"';
+  return `<rect x="0" y="384" width="800" height="96" fill="var(--aviso)"/>
+    <path d="M62 402L98 462H26Z" fill="none" stroke="#04122e" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M62 422v19M62 448v5" stroke="#04122e" stroke-width="6"/>`
+    + T(124, 428, 'Bateria quente: reduza o ritmo', 38, s)
+    + T(124, 461, `Célula em ${e.tcel} °C. Em 60 °C o BMS desliga a tração.`, 24, s);
+}
+
+const centro = nome === 'pronto' ? anelPronto() : anelRodando();
+const base = { rodando: pedais, pronto: condicoes, alerta }[nome]();
+document.getElementById('tela').innerHTML =
+  `<rect width="800" height="480" fill="var(--fundo)"/>` + morcego() + topo() + bateria() + motor() + centro + base;
+</script>
+</body>
+</html>

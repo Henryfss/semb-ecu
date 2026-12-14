@@ -1,0 +1,6 @@
+.pio/
+.vscode/
+# Gerado a partir de sdkconfig.defaults
+sdkconfig.*
+!sdkconfig.defaults
+teste_pc/telas/
