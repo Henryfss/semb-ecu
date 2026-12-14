@@ -11,6 +11,7 @@ Bancada:
 - Firmware: C bare-metal (Controle de registradores, sem uso de HAL)
 
 Projeto Final - FSAE:
+- STM32F431KB (Chip Dedicado)
 - U-Blox m8n (GPS)
 - Chip dedicado STM32G431KB
 - GY-521 (Acelerômetro|Giroscópio)
