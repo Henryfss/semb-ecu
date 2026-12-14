@@ -1,13 +1,14 @@
 /****************************************************************************
- * stm32/src/stm32_fdcan.c
+ * stm32/g431/stm32_can.c
  *
  *   Driver do FDCAN1 em CAN classico, com recepcao por interrupcao.
  *
  ****************************************************************************/
 
 #include "armv7m.h"
-#include "stm32_fdcan.h"
+#include "stm32_can.h"
 #include "stm32_rcc.h"
+#include "stm32g431_rcc.h"
 #include "stm32g431_fdcan.h"
 
 /* Buffer circular entre a interrupcao (escreve, avanca g_head) e o programa
@@ -63,12 +64,12 @@ void fdcan1_it0_handler(void)
     }
 }
 
-int stm32_fdcan1_init(uint32_t clock_hz, uint32_t kbps, bool listen_only)
+int stm32_can_init(uint32_t clock_hz, uint32_t kbps, bool listen_only)
 {
   uint32_t nbtp;
   uint32_t a;
 
-  if (stm32_fdcan_timing(clock_hz, kbps, &nbtp) < 0)
+  if (stm32_can_timing(clock_hz, kbps, &nbtp) < 0)
     {
       return -1;
     }
@@ -108,7 +109,7 @@ int stm32_fdcan1_init(uint32_t clock_hz, uint32_t kbps, bool listen_only)
   return 0;
 }
 
-bool stm32_fdcan1_receive(struct stm32_canframe_s *frame)
+bool stm32_can_receive(struct stm32_canframe_s *frame)
 {
   if (g_head == g_tail)
     {
@@ -120,7 +121,7 @@ bool stm32_fdcan1_receive(struct stm32_canframe_s *frame)
   return true;
 }
 
-bool stm32_fdcan1_send(const struct stm32_canframe_s *frame)
+bool stm32_can_send(const struct stm32_canframe_s *frame)
 {
   uint32_t status = getreg32(STM32_FDCAN1_TXFQS);
   uint32_t w[2] = { 0, 0 };
@@ -149,7 +150,7 @@ bool stm32_fdcan1_send(const struct stm32_canframe_s *frame)
   return true;
 }
 
-bool stm32_fdcan1_recover(void)
+bool stm32_can_recover(void)
 {
   if ((getreg32(STM32_FDCAN1_PSR) & FDCAN_PSR_BO) == 0)
     {
@@ -162,7 +163,7 @@ bool stm32_fdcan1_recover(void)
   return true;
 }
 
-uint32_t stm32_fdcan1_lost(void)
+uint32_t stm32_can_lost(void)
 {
   return g_lost;
 }

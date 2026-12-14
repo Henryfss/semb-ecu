@@ -7,11 +7,11 @@
 
 #include "board.h"
 #include "can.h"
-#include "stm32_fdcan.h"
+#include "stm32_can.h"
 
 int canBegin(uint32_t kbps, bool listen_only)
 {
-  return stm32_fdcan1_init(BOARD_SYSCLK_HZ, kbps, listen_only);
+  return stm32_can_init(BOARD_SYSCLK_HZ, kbps, listen_only);
 }
 
 bool canRead(struct can_msg_s *msg)
@@ -19,7 +19,7 @@ bool canRead(struct can_msg_s *msg)
   struct stm32_canframe_s f;
   int i;
 
-  if (!stm32_fdcan1_receive(&f))
+  if (!stm32_can_receive(&f))
     {
       return false;
     }
@@ -53,15 +53,15 @@ bool canWrite(uint32_t id, uint8_t dlc, const uint8_t *data)
       f.data[i] = data[i];
     }
 
-  return stm32_fdcan1_send(&f);
+  return stm32_can_send(&f);
 }
 
 bool canRecover(void)
 {
-  return stm32_fdcan1_recover();
+  return stm32_can_recover();
 }
 
 uint32_t canLost(void)
 {
-  return stm32_fdcan1_lost();
+  return stm32_can_lost();
 }

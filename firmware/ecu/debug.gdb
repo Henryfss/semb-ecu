@@ -14,7 +14,7 @@ continue
 
 echo \nParado em setup(). Experimente:\n
 echo   break log_line              para a cada linha do CSV\n
-echo   break fdcan1_it0_handler    para quando chega um quadro CAN\n
+echo   break registro_can          para quando chega um quadro CAN\n
 echo   continue | next | step | bt\n
 echo   print g_ticks               milissegundos desde a partida\n
 echo   print g_reg                 ultimos valores recebidos\n

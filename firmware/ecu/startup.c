@@ -1,8 +1,8 @@
 /*****************************************************************************
- * startup.c - codigo de inicializacao do firmware (STM32G431, Cortex-M4)
+ * startup.c - codigo de inicializacao do firmware
  *
  * Este e o PRIMEIRO codigo que executa depois do reset, antes de main().
- * Ele so existe porque o linker script (stm32g431-flash.ld) organizou a
+ * Ele so existe porque o linker script (<chip>-flash.ld) organizou a
  * memoria de um jeito especifico, e este arquivo e quem "desfaz" essa
  * organizacao para o programa em C poder funcionar. Os dois arquivos formam
  * um contrato: mudar um sem o outro quebra o firmware, e o compilador nao
@@ -22,7 +22,7 @@
  *
  * Contrato entre startup.c e o linker script:
  *
- *   startup.c                          stm32g431-flash.ld
+ *   startup.c                          <chip>-flash.ld
  *   ---------------------------------  ----------------------------------
  *   vectors[] na secao ".isr_vectors"  KEEP(*(.isr_vectors)) e a primeira
  *                                      secao => fica em 0x08000000
@@ -36,9 +36,10 @@
  *
  * Pontos de atencao:
  *   - depois das excecoes do nucleo (ate 0x3c) vem as interrupcoes dos
- *     perifericos. Este firmware usa so a do FDCAN1 (numero 21).
- *   - nao ha configuracao de clock: depois do reset o STM32G4 roda no
- *     oscilador interno (HSI, 16 MHz), como declarado em BOARD_SYSCLK_HZ.
+ *     perifericos, numeradas de um jeito em cada chip. Este firmware usa so a
+ *     do CAN: numero 21 no STM32G431 e 20 no STM32F103.
+ *   - o clock nao e configurado aqui, e sim em boardInit(): ate la o G431
+ *     roda a 16 MHz e o F103 a 8 MHz, nos osciladores internos.
  *   - com otimizacao (-O2) o GCC pode trocar os lacos do reset_handler por
  *     chamadas a memcpy/memset, que nao existem sem libc. O Makefile compila
  *     com -ffreestanding para evitar isso.
@@ -86,13 +87,14 @@ void svc_handler       (void) __attribute__ ((weak, alias("default_handler")));
 void debugmon_handler  (void) __attribute__ ((weak, alias("default_handler")));
 void pendsv_handler    (void) __attribute__ ((weak, alias("default_handler")));
 void systick_handler   (void) __attribute__ ((weak, alias("default_handler")));
-void fdcan1_it0_handler(void) __attribute__ ((weak, alias("default_handler")));
+void fdcan1_it0_handler(void) __attribute__ ((weak, alias("default_handler"))); /* G431 */
+void can1_rx0_handler  (void) __attribute__ ((weak, alias("default_handler"))); /* F103 */
 
 /* Tratador padrao: laco infinito (definido no fim do arquivo). */
 
 void default_handler(void);
 
-/* Simbolos criados pelo LINKER SCRIPT (nao existem em nenhum .c). Em stm32g431-
+/* Simbolos criados pelo LINKER SCRIPT (nao existem em nenhum .c). No <chip>-
  * flash.ld eles recebem o valor do contador de posicao ("_sdata = .;").
  *
  * Detalhe que confunde: esses simbolos NAO sao variaveis. Declarar
@@ -157,9 +159,15 @@ const uint32_t vectors[] __attribute__((section(".isr_vectors"))) =
 
   /* Interrupcoes dos perifericos: posicao = 16 + numero */
 
+#ifdef STM32F103
+  [16 ... 35] = (uint32_t)default_handler,
+  [36] = (uint32_t)can1_rx0_handler,      /* 0x0000 0090 (IRQ 20) */
+  [37 ... 58] = (uint32_t)default_handler,
+#else
   [16 ... 36] = (uint32_t)default_handler,
   [37] = (uint32_t)fdcan1_it0_handler,    /* 0x0000 0094 (IRQ 21) */
   [38 ... 117] = (uint32_t)default_handler,
+#endif
 };
 
 /*****************************************************************************

@@ -1,5 +1,5 @@
 /****************************************************************************
- * stm32/src/stm32_gpio.c
+ * stm32/g431/stm32_gpio.c
  *
  *   Authors: Daniel P. Carvalho <daniel.carvalho@ufu.br>
  *   Copyright (C) 2021 Daniel P. Carvalho. All rights reserved.
@@ -13,6 +13,7 @@
 #include "armv7m.h"
 #include "stm32_rcc.h"
 #include "stm32_gpio.h"
+#include "stm32g431_gpio.h"
 
 /****************************************************************************
  * Private Data

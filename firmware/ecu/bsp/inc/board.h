@@ -1,7 +1,8 @@
 /****************************************************************************
  * bsp/inc/board.h
  *
- *   Placa NUCLEO-G431KB (STM32G431KB).
+ *   Placa da ECU: Blue Pill (STM32F103C8) ou NUCLEO-G431KB. Cada uma tem seu
+ *   mapa de pinos em bsp/bluepill e bsp/nucleo; o Makefile escolhe (PLACA).
  *   Baseado no board.h do lab-13 (Daniel P. Carvalho, UFU).
  *
  ****************************************************************************/
@@ -11,9 +12,9 @@
 
 #include <stdint.h>
 
-/* Clock do sistema. Depois do reset o G431 roda no HSI de 16 MHz e nenhum
- * codigo reconfigura o clock. E a UNICA fonte desse valor: SysTick, USART e
- * CAN dependem dele. */
+/* Clock do sistema, igual nas duas placas. O G431 ja acorda em 16 MHz; o F103
+ * acorda em 8 MHz e boardInit() o leva a 16. E a UNICA fonte desse valor:
+ * SysTick, USART e CAN dependem dele. */
 
 #define BOARD_SYSCLK_HZ  16000000UL
 
@@ -21,7 +22,7 @@
 
 enum board_pin_e
 {
-  PIN_LED = 0, /* LD2 da Nucleo */
+  PIN_LED = 0, /* PB8 na Nucleo, PC13 na Blue Pill */
   PIN_SD_CS,
   BOARD_NPINS
 };
@@ -30,7 +31,7 @@ enum board_pin_e
 
 int pinMap(int pin, uint32_t *pinset);
 
-/* Entrega os pinos de USART2, FDCAN1 e SPI1 aos perifericos. */
+/* Ajusta o clock e entrega os pinos de USART2, CAN e SPI1 aos perifericos. */
 
 void boardInit(void);
 

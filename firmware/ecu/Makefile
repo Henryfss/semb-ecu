@@ -1,11 +1,12 @@
 #############################################################################
-# Makefile - firmware (STM32G431, Cortex-M4)
+# Makefile - firmware da ECU (Blue Pill STM32F103 ou NUCLEO-G431KB)
 #
 # Este arquivo tambem e material de estudo: os comentarios explicam o
 # PORQUE de cada decisao, nao apenas o que cada linha faz.
 #
 # Uso:
-#   make                 compila e gera ecu.elf e ecu.bin
+#   make                 compila para a Blue Pill: ecu-bluepill.elf e .bin
+#   make PLACA=nucleo    o mesmo para a NUCLEO-G431KB (vale com todo comando)
 #   make flash           compila (se preciso) e grava na placa pelo ST-Link
 #   make openocd         abre a ponte gdb <-> ST-Link (deixe rodando)
 #   make debug           grava e depura com o gdb (em outro terminal)
@@ -34,7 +35,8 @@
 # Aqui usamos "=" porque sao apenas valores constantes (ver secao 3).
 #############################################################################
 
-PROGNAME = ecu
+PLACA    = bluepill
+PROGNAME = ecu-$(PLACA)
 
 CC = arm-none-eabi-gcc
 LD = arm-none-eabi-gcc
@@ -42,10 +44,28 @@ CP = arm-none-eabi-objcopy
 RM = rm -rf
 GDB = arm-none-eabi-gdb
 
-# Gravacao: openocd conversa com o ST-Link e com o STM32G4.
+# O que muda de uma placa para a outra. Todo o resto do projeto e comum.
+#   CHIP       pasta dos drivers (stm32/) e nome do linker script
+#   MCPU       nucleo do processador
+#   OCDTARGET  arquivo do openocd para o chip. "CPUTAPID 0" aceita qualquer
+#              identificacao: ha Blue Pill com chip compativel, nao ST.
+
+ifeq ($(PLACA),bluepill)
+CHIP      = f103
+MCPU      = cortex-m3
+OCDTARGET = -c "set CPUTAPID 0" -f target/stm32f1x.cfg
+else ifeq ($(PLACA),nucleo)
+CHIP      = g431
+MCPU      = cortex-m4
+OCDTARGET = -f target/stm32g4x.cfg
+else
+$(error PLACA deve ser bluepill ou nucleo)
+endif
+
+# Gravacao: openocd conversa com o ST-Link e com o STM32.
 
 OPENOCD  = openocd
-OCDFLAGS = -f interface/stlink.cfg -f target/stm32g4x.cfg
+OCDFLAGS = -f interface/stlink.cfg $(OCDTARGET)
 
 #############################################################################
 # 2. Diretorios e flags
@@ -55,19 +75,22 @@ OCDFLAGS = -f interface/stlink.cfg -f target/stm32g4x.cfg
 # espelhando a arvore de fontes. Assim a raiz do projeto fica limpa e
 # "make clean" so precisa apagar duas pastas.
 
-OBJDIR = build
-DEPDIR = deps
+# Uma subpasta por placa: trocar de placa nao mistura objetos.
+
+OBJDIR = build/$(PLACA)
+DEPDIR = deps/$(PLACA)
 
 # Onde o compilador procura os #include "...". Fica em uma lista e o -I de
 # cada pasta e gerado por addprefix. Para o projeto ganhar uma pasta de
 # headers, muda-se UMA linha aqui (e nada no CFLAGS). Usa ":=" porque e uma
 # lista fixa (ver secao 3).
 
-INCDIRS := app/inc armv7m/inc bsp/inc hal/inc stm32/inc lib/fatfs
+INCDIRS := app/inc armv7m/inc bsp/inc hal/inc stm32/inc stm32/$(CHIP) lib/fatfs
 
 # Flags de compilacao:
 #   -g                 informacao de depuracao
-#   -mcpu=cortex-m4    gera codigo para o nucleo do STM32G431
+#   -mcpu=...          gera codigo para o nucleo do chip (M3 ou M4)
+#   -DSTM32...         diz ao startup.c qual tabela de vetores usar
 #   -mthumb            o Cortex-M so executa instrucoes Thumb
 #   -O0                sem otimizacao: o depurador mostra o codigo como foi
 #                      escrito. Um atraso por laco de contagem (for (...);)
@@ -80,7 +103,8 @@ INCDIRS := app/inc armv7m/inc bsp/inc hal/inc stm32/inc lib/fatfs
 #                      elas, e o link falharia)
 #   -I...              pastas de headers (INCDIRS)
 
-CFLAGS = -g -mcpu=cortex-m4 -mthumb -O0 -Wall -ffreestanding \
+CFLAGS = -g -mcpu=$(MCPU) -mthumb -O0 -Wall -ffreestanding \
+         -DSTM32$(if $(filter f103,$(CHIP)),F103,G431) \
          $(addprefix -I,$(INCDIRS))
 
 # Flags que pedem ao GCC para gerar, junto com o .o, um arquivo .d com a
@@ -104,7 +128,7 @@ DEPFLAGS = -MMD -MP -MF $(DEPDIR)/$*.d
 # O script e uma variavel separada porque tambem entra como dependencia do
 # .elf (secao 4): se ele mudar, o firmware precisa ser religado.
 
-LDSCRIPT = stm32g431-flash.ld
+LDSCRIPT = stm32$(CHIP)-flash.ld
 LFLAGS   = -nostdlib -T$(LDSCRIPT)
 
 #############################################################################
@@ -129,7 +153,7 @@ LFLAGS   = -nostdlib -T$(LDSCRIPT)
 # NOVA, porem, precisa ser acrescentada aqui (e a de headers, em INCDIRS).
 # O "." e a raiz do projeto (main.c e startup.c).
 
-SRCDIRS := . app/src bsp/src hal/src stm32/src armv7m/src lib/fatfs
+SRCDIRS := . app/src bsp/$(PLACA) hal/src stm32/$(CHIP) armv7m/src lib/fatfs
 SRCS    := $(foreach d,$(SRCDIRS),$(wildcard $(d)/*.c))
 
 # Substituicao de padrao: troca a extensao e o prefixo de cada nome.
@@ -249,7 +273,7 @@ $(OBJDIR)/%.o: %.c
 #############################################################################
 
 clean:
-	$(RM) $(OBJDIR) $(DEPDIR) $(PROGNAME).elf $(PROGNAME).bin
+	$(RM) build deps ecu-*.elf ecu-*.bin
 
 #############################################################################
 # 7. Testes no PC
@@ -272,7 +296,7 @@ clean:
 
 TESTCC    = gcc
 TESTFLAGS = -Wall -Wextra -g $(addprefix -I,$(INCDIRS))
-TESTDIR   = $(OBJDIR)/test
+TESTDIR   = build/test
 
 test:
 	@mkdir -p $(TESTDIR)
@@ -280,7 +304,21 @@ test:
 	$(TESTDIR)/test_regops
 	$(TESTCC) $(TESTFLAGS) tests/test_delay.c hal/src/delay.c -o $(TESTDIR)/test_delay
 	$(TESTDIR)/test_delay
-	$(TESTCC) $(TESTFLAGS) tests/test_fdcan_timing.c stm32/src/stm32_fdcan_timing.c -o $(TESTDIR)/test_fdcan_timing
-	$(TESTDIR)/test_fdcan_timing
+	$(TESTCC) $(TESTFLAGS) tests/test_can_timing.c stm32/g431/stm32_can_timing.c -o $(TESTDIR)/test_can_timing_g431
+	$(TESTDIR)/test_can_timing_g431
+	$(TESTCC) $(TESTFLAGS) -DSTM32F103 tests/test_can_timing.c stm32/f103/stm32_can_timing.c -o $(TESTDIR)/test_can_timing_f103
+	$(TESTDIR)/test_can_timing_f103
 	$(TESTCC) $(TESTFLAGS) -fsanitize=address,undefined tests/test_registro.c app/src/registro.c -o $(TESTDIR)/test_registro
 	$(TESTDIR)/test_registro
+	$(TESTCC) -Wall -g -fsanitize=address,undefined $(SIMINC) $(SIMSRC) -o $(TESTDIR)/sim_bluepill
+	$(TESTDIR)/sim_bluepill
+	$(TESTDIR)/sim_bluepill sem-cristal
+
+# Simulador: o firmware da Blue Pill inteiro, menos startup.c e memoria.c (no
+# PC, quem faz isso e o sistema). tests/sim vem primeiro para que o armv7m.h
+# dele substitua o verdadeiro.
+
+SIMINC = $(addprefix -I,tests/sim app/inc armv7m/inc bsp/inc hal/inc stm32/inc \
+         stm32/f103 lib/fatfs)
+SIMSRC = tests/sim/sim_bluepill.c $(wildcard app/src/*.c hal/src/*.c \
+         armv7m/src/*.c bsp/bluepill/*.c stm32/f103/*.c) lib/fatfs/ff.c

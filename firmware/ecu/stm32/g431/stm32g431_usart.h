@@ -1,5 +1,5 @@
 /****************************************************************************
- * stm32/inc/stm32g431_usart.h
+ * stm32/g431/stm32g431_usart.h
  *
  *   Registradores da USART2 do STM32G431.
  *

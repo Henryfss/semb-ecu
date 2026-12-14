@@ -1,5 +1,5 @@
 /****************************************************************************
- * bsp/src/bsp_gpio.c
+ * bsp/nucleo/bsp_gpio.c
  *
  *   Mapa de pinos da NUCLEO-G431KB.
  *   Baseado no bsp_gpio.c do lab-13 (Daniel P. Carvalho, UFU).

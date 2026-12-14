@@ -9,7 +9,7 @@ Engine Control Unit (ECU) para o carro elétrico FSAE - Tadarida Eletric Racing 
 
 Software para Design de PCB: Altium Designer
 Bancada:
-- MCU: NUCLEO-G431KB
+- MCU: Blue Pill (STM32F103C8); o firmware também compila para a NUCLEO-G431KB
 - Firmware: C bare-metal (Controle de registradores, sem uso de HAL)
 
 Projeto Final - FSAE:
@@ -32,7 +32,7 @@ Projeto Final - FSAE:
 ```
 docs/                 Arquitetura, Mapa CAN, Lógica Ready to Drive, Guias
 hardware/producao/    Projeto Altium - Placa SMD
-firmware/ecu/         Firmware bare-metal da ECU (STM32G431)
+firmware/ecu/         Firmware bare-metal da ECU (STM32F103 ou STM32G431)
 firmware/sniffer/     Sniffer CAN para levantar o mapa do Sevcon/EMUS usando ESP32
 firmware/display/     Firmware do display (16x2 agora; Waveshare 7" para Projeto Final)
 tools/                Scripts: sniffer CAN, conversão dos logs do SD
@@ -41,6 +41,7 @@ tools/                Scripts: sniffer CAN, conversão dos logs do SD
 ## Documentos
 
 - [Arquitetura](docs/arquitetura.md)
+- [Pinagem da bancada (Blue Pill)](docs/pinagem.md)
 - [Mapa CAN](docs/mapa-can.md)
 - [Ready to Drive e segurança do pedal](docs/ready-to-drive.md)
 - [Guia do sniffer do Sevcon](docs/sniffer-sevcon.md)

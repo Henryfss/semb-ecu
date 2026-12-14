@@ -12,7 +12,7 @@
 
 void init(void)
 {
+  boardInit(); /* primeiro: e aqui que o clock chega ao valor final */
   armv7m_systick_init(BOARD_SYSCLK_HZ / 1000);
-  boardInit();
   stm32_usart2_init(BOARD_SYSCLK_HZ, 115200);
 }

@@ -1,5 +1,5 @@
 /****************************************************************************
- * stm32/inc/stm32g431_memmap.h
+ * stm32/g431/stm32g431_memmap.h
  *
  *   Enderecos base dos perifericos usados do STM32G431 (RM0440).
  *

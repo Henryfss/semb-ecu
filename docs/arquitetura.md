@@ -50,6 +50,8 @@
 
 ## Pinagem preliminar (NUCLEO-G431KB)
 
+> A bancada montada usa a Blue Pill (STM32F103C8): ver [pinagem.md](pinagem.md). A tabela abaixo é a da Nucleo, para a placa definitiva.
+
 > **Verificar** contra o manual UM2397 da Nucleo-32 antes de desenhar a placa. Os pinos marcados com * são compartilhados com algo na própria Nucleo (ex.: ponte de solda), conferir.
 
 | Função | Pino STM32 | Observação |

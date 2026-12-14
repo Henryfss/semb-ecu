@@ -15,7 +15,6 @@
 
 #include <stdbool.h>
 #include <stdint.h>
-#include "stm32g431_gpio.h"
 
 /****************************************************************************
  * Pre-processor Definitions

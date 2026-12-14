@@ -1,5 +1,5 @@
 /****************************************************************************
- * stm32/inc/stm32g431_fdcan.h
+ * stm32/g431/stm32g431_fdcan.h
  *
  *   Registradores do FDCAN1 do STM32G431 e layout da RAM de mensagens.
  *

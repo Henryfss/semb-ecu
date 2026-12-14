@@ -1,5 +1,5 @@
 /****************************************************************************
- * stm32/src/stm32_rcc.c
+ * stm32/g431/stm32_rcc.c
  *
  *   Driver do RCC (Reset and Clock Control) do STM32G431.
  *
@@ -7,6 +7,7 @@
 
 #include "armv7m.h"
 #include "stm32_rcc.h"
+#include "stm32g431_rcc.h"
 
 void stm32_rcc_enable(uint32_t enr, uint32_t bits)
 {

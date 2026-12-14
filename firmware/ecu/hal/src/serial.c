@@ -1,7 +1,8 @@
 /****************************************************************************
  * hal/src/serial.c
  *
- *   Porta serial do USB do ST-Link (115200 8N1).
+ *   Porta serial USART2 (115200 8N1). Na Nucleo ela sai pelo USB do ST-Link;
+ *   na Blue Pill, no pino PA2 (precisa de um conversor USB-serial).
  *
  ****************************************************************************/
 

@@ -1,7 +1,7 @@
 /****************************************************************************
  * stm32/inc/stm32_rcc.h
  *
- *   Driver do RCC (Reset and Clock Control) do STM32G431.
+ *   Interface do RCC (Reset and Clock Control).
  *
  ****************************************************************************/
 
@@ -10,9 +10,7 @@
 
 #include <stdint.h>
 
-#include "stm32g431_rcc.h"
-
-/* Habilita o clock de uma porta GPIO (0 = A ... 6 = G). Devolve -1 se o chip
+/* Habilita o clock de uma porta GPIO (0 = A, 1 = B...). Devolve -1 se o chip
  * nao tiver a porta. */
 
 int stm32_rcc_enable_gpio(uint32_t port);
@@ -20,5 +18,10 @@ int stm32_rcc_enable_gpio(uint32_t port);
 /* Liga bits de um registrador xxxENR do RCC e espera o clock valer. */
 
 void stm32_rcc_enable(uint32_t enr, uint32_t bits);
+
+/* So no STM32F103: passa o chip para 16 MHz e leva o CAN para PB8/PB9. */
+
+void stm32_rcc_clock_16mhz(void);
+void stm32_rcc_can_pb8_pb9(void);
 
 #endif /* __STM32_INC_STM32_RCC_H */
