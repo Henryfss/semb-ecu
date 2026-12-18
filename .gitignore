@@ -16,3 +16,4 @@ firmware/**/build/
 tools/logs/*.bin
 # Dependências baixadas (ver firmware/sniffer/README.md)
 firmware/lib/
+docs/relatorio/
